@@ -1,0 +1,22 @@
+﻿@{
+    Layout = "_Layout";
+}
+
+<h1>Connexion</h1>
+
+@if (ViewBag.Error != null)
+{
+    <div class="alert alert-danger">@ViewBag.Error</div>
+}
+
+<form method="post" asp-controller="Account" asp-action="Login">
+    <div class="mb-3">
+        <label>Nom d'utilisateur</label>
+        <input type="text" name="Username" class="form-control" required />
+    </div>
+    <div class="mb-3">
+        <label>Mot de passe</label>
+        <input type="password" name="Password" class="form-control" required />
+    </div>
+    <button type="submit" class="btn btn-primary">Se connecter</button>
+</form>

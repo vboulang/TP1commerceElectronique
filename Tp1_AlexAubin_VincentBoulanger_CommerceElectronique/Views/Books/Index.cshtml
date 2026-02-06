@@ -1,0 +1,23 @@
+﻿@model List<Tp1_CommerceElectronique.Models.Book>
+@{
+    Layout = "_Layout";
+}
+
+<h1>Nos livres</h1>
+
+<div class="row">
+    @foreach (var book in Model)
+    {
+        <div class="col-md-3 mb-4">
+            <div class="card h-100">
+                <img src="@book.Image" class="card-img-top" alt="@book.Title" style="height:200px;object-fit:contain;" />
+                <div class="card-body">
+                    <h5 class="card-title">@book.Title</h5>
+                    <p class="card-text">@book.Author</p>
+                    <p class="card-text">@book.Price €</p>
+                    <a href="/Books/Details/@book.Id" class="btn btn-primary">Voir</a>
+                </div>
+            </div>
+        </div>
+    }
+</div>

@@ -1,0 +1,42 @@
+﻿@model List<Tp1_CommerceElectronique.Models.CartItem>
+@{
+    Layout = "_Layout";
+}
+
+<h1>Panier</h1>
+
+@if (!Model.Any())
+{
+    <p>Votre panier est vide.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Livre</th>
+                <th>Prix</th>
+                <th>Quantité</th>
+                <th>Total</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Title</td>
+                    <td>@item.Price €</td>
+                    <td>@item.Quantity</td>
+                    <td>@(item.Price* item.Quantity) €</td>
+                    <td>
+                        <a href="/Cart/Remove/@item.BookId" class="btn btn-danger btn-sm">Supprimer</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <h3>Total : @Model.Sum(i => i.Price * i.Quantity) €</h3>
+    <a href="/Checkout" class="btn btn-success">Passer au paiement</a>
+}

@@ -1,0 +1,22 @@
+﻿@model Tp1_CommerceElectronique.Models.User
+@{
+    Layout = "_Layout";
+}
+
+<h1>Profil utilisateur</h1>
+
+<div class="card" style="width: 30rem;">
+    <div class="card-body">
+        <h5 class="card-title">@Model.Username</h5>
+        <p class="card-text"><strong>Email :</strong> @Model.Email</p>
+        <p class="card-text"><strong>Rôle :</strong> @Model.Role</p>
+
+        <form method="post" action="/Account/DeleteAccount"
+              onsubmit="return confirm('Êtes-vous sûr ?');">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-danger">Supprimer mon compte</button>
+        </form>
+
+
+    </div>
+</div>
