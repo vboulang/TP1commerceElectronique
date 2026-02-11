@@ -1,30 +1,44 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Tp1_CommerceElectronique.Data;
 using Tp1_CommerceElectronique.Models;
+using System.Linq;
 
 namespace Tp1_CommerceElectronique.Controllers
 {
     public class BooksController : Controller
     {
-        private static List<Book> Books = new List<Book>
-        {
-            new Book { Id = 1, Title = "Le Petit Prince", Author="Antoine de Saint-Exupéry", Price=12.99m, Description="Un classique de la littérature.", Image="/img/petitprince.jpg", Category="Roman" },
-            new Book { Id = 2, Title = "1984", Author="George Orwell", Price=15.50m, Description="Dystopie célèbre.", Image="/img/1984.jpg", Category="Roman" },
-            new Book { Id = 3, Title = "Le Comte de Monte-Cristo", Author="Alexandre Dumas", Price=20.00m, Description="Aventure et vengeance.", Image="/img/montecristo.jpg", Category="Roman" }
+        private readonly ApplicationDbContext _db;
 
-        };
-
-        public IActionResult Index()
+        public BooksController(ApplicationDbContext db)
         {
-            ViewBag.Title = "Livres";
-            return View(Books);
+            _db = db;
+        }
+
+        [Authorize]
+        public IActionResult Index(string search, string category)
+        {
+            var books = _db.Books.AsQueryable();
+
+            if (!string.IsNullOrEmpty(search))
+                books = books.Where(b => b.Title.Contains(search) || b.Author.Contains(search));
+
+            if (!string.IsNullOrEmpty(category) && category != "All")
+                books = books.Where(b => b.Category == category);
+
+            ViewBag.Categories = _db.Books.Select(b => b.Category).Distinct().ToList();
+            ViewBag.SelectedCategory = category;
+            ViewBag.SearchQuery = search;
+
+            return View(books.ToList());
         }
 
         [Authorize]
         public IActionResult Details(int id)
         {
-            var book = Books.FirstOrDefault(b => b.Id == id);
+            var book = _db.Books.FirstOrDefault(b => b.Id == id);
             if (book == null) return NotFound();
+
             ViewBag.Title = book.Title;
             return View(book);
         }

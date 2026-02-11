@@ -1,0 +1,35 @@
+﻿@model List<Tp1_CommerceElectronique.Models.Order>
+@{
+    Layout = "_Layout";
+    ViewBag.Title = "Historique des commandes";
+}
+
+<h1>Historique des commandes</h1>
+
+@if (!Model.Any())
+{
+    <p>Vous n'avez passé aucune commande pour le moment.</p>
+    <a class="btn btn-primary" href="/Books">Voir les produits</a>
+}
+else
+{
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Commande #</th>
+                <th>Date</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var order in Model)
+            {
+                <tr>
+                    <td>@order.Id</td>
+                    <td>@order.OrderDate.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>@order.Total €</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

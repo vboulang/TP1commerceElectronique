@@ -5,6 +5,22 @@
 
 <h1>Nos livres</h1>
 
+<div class="row mb-3">
+    <div class="col-md-6">
+        <form method="get" class="d-flex">
+            <input type="text" name="search" value="@ViewBag.SearchQuery" class="form-control me-2" placeholder="Rechercher par titre ou auteur..." />
+            <select name="category" class="form-select me-2">
+                <option value="All">Toutes les catégories</option>
+                @foreach (var cat in ViewBag.Categories)
+                {
+                    <option value="@cat" @(cat == ViewBag.SelectedCategory ? "selected" : "")>@cat</option>
+                }
+            </select>
+            <button type="submit" class="btn btn-primary">Filtrer</button>
+        </form>
+    </div>
+</div>
+
 <div class="row">
     @foreach (var book in Model)
     {

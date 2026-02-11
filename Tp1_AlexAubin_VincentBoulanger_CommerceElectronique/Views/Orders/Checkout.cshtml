@@ -1,0 +1,42 @@
+﻿@model List<Tp1_CommerceElectronique.Models.CartItem>
+@{
+    Layout = "_Layout";
+    ViewBag.Title = "Confirmation de commande";
+}
+
+<h1>Confirmation de commande</h1>
+
+@if (!Model.Any())
+{
+    <p>Votre panier est vide.</p>
+    <a class="btn btn-primary" href="/Books">Retour aux produits</a>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Produit</th>
+                <th>Prix</th>
+                <th>Quantité</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Title</td>
+                    <td>@item.Price €</td>
+                    <td>@item.Quantity</td>
+                    <td>@(item.Price* item.Quantity) €</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <h4>Total à payer : @Model.Sum(i => i.Price * i.Quantity) €</h4>
+
+    <a href="@Url.Action("CreateCheckoutSession", "Orders")" class="btn btn-success mt-2">Payer avec Stripe</a>
+
+}

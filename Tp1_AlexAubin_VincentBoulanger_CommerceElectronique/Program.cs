@@ -1,4 +1,6 @@
 using Microsoft.EntityFrameworkCore;
+using Stripe;
+using Tp1_AlexAubin_VincentBoulanger_CommerceElectronique.Services;
 using Tp1_CommerceElectronique.Data;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -23,6 +25,9 @@ builder.Services.AddAuthentication("MyCookieAuth")
     });
 
 builder.Services.AddAuthorization();
+StripeConfiguration.ApiKey = builder.Configuration["Stripe:SecretKey"];
+builder.Services.AddSingleton<PaymentService>();
+
 
 var app = builder.Build();
 
