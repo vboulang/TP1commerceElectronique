@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Builder;
 using Microsoft.EntityFrameworkCore;
 using Stripe;
 using Tp1_AlexAubin_VincentBoulanger_CommerceElectronique.Services;
@@ -30,6 +31,8 @@ builder.Services.AddSingleton<PaymentService>();
 
 
 var app = builder.Build();
+
+app.UseStatusCodePagesWithReExecute("/Home/Error", "?statusCode={0}");
 
 app.UseStaticFiles();
 app.UseRouting();

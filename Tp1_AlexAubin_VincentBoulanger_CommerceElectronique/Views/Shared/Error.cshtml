@@ -1,0 +1,20 @@
+﻿@{
+	Layout = "_Layout";
+	ViewData["Title"] = "Erreur " + ViewBag.StatusCode; 
+}
+
+<div class="text-center" style="margin-top: 50px;">
+	<h1 class="display-1 text-danger">@ViewBag.StatusCode</h1>
+	@if (ViewBag.StatusCode == 404)
+	{
+		<h2 class="mb-4">Cette page n'existe pas.</h2>
+		<p class="lead">Adresse erronée ou page déplacée.</p>
+	}
+	else
+	{
+		<h2 class="mb-4">Une erreur inattendue est survenue sur le serveur.</h2>
+		<p class="lead">Veuillez réessayer plus tard.</p>
+	}
+	<hr />
+	<a asp-controller="Home" asp-action="Index" class="btn btn-primary btn-lg">Retour à l'accueil</a>
+</div>
