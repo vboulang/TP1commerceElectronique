@@ -9,5 +9,11 @@ namespace Tp1_CommerceElectronique.Controllers
             ViewBag.Title = "Accueil";
             return View();
         }
+        public IActionResult Error(int statusCode)
+        {
+            ViewBag.Title = "Erreur";
+            ViewBag.StatusCode = statusCode;
+            return View();
+        }
     }
 }

@@ -1,5 +1,7 @@
+using Microsoft.AspNetCore.Builder;
 using Microsoft.EntityFrameworkCore;
 using Stripe;
+using Tp1_AlexAubin_VincentBoulanger_CommerceElectronique.Data;
 using Tp1_AlexAubin_VincentBoulanger_CommerceElectronique.Services;
 using Tp1_CommerceElectronique.Data;
 
@@ -31,6 +33,8 @@ builder.Services.AddSingleton<PaymentService>();
 
 var app = builder.Build();
 
+app.UseStatusCodePagesWithReExecute("/Home/Error", "?statusCode={0}");
+
 app.UseStaticFiles();
 app.UseRouting();
 
@@ -41,5 +45,12 @@ app.UseAuthorization();
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
+
+using (var scope = app.Services.CreateScope())
+{
+    var services = scope.ServiceProvider;
+    var context = services.GetRequiredService<ApplicationDbContext>();
+    DbInitializer.FetchBooks(context).GetAwaiter().GetResult();
+}
 
 app.Run();

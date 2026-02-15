@@ -56,68 +56,6 @@ namespace Tp1_AlexAubin_VincentBoulanger_CommerceElectronique.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Books");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = 1,
-                            Author = "Antoine de Saint-Exupéry",
-                            Category = "Roman",
-                            Description = "Un classique de la littérature.",
-                            Image = "/img/petitprince.jpg",
-                            Price = 12.99m,
-                            Title = "Le Petit Prince"
-                        },
-                        new
-                        {
-                            Id = 2,
-                            Author = "George Orwell",
-                            Category = "Roman",
-                            Description = "Dystopie célèbre.",
-                            Image = "/img/1984.jpg",
-                            Price = 15.50m,
-                            Title = "1984"
-                        },
-                        new
-                        {
-                            Id = 3,
-                            Author = "Alexandre Dumas",
-                            Category = "Aventure",
-                            Description = "Aventure et vengeance.",
-                            Image = "/img/montecristo.jpg",
-                            Price = 20.00m,
-                            Title = "Le Comte de Monte-Cristo"
-                        },
-                        new
-                        {
-                            Id = 4,
-                            Author = "J.K. Rowling",
-                            Category = "Fantastique",
-                            Description = "Magie et aventures.",
-                            Image = "/img/harrypotter1.jpg",
-                            Price = 18.99m,
-                            Title = "Harry Potter à l'école des sorciers"
-                        },
-                        new
-                        {
-                            Id = 5,
-                            Author = "Yuval Noah Harari",
-                            Category = "Documentaire",
-                            Description = "Histoire de l'humanité.",
-                            Image = "/img/sapiens.jpg",
-                            Price = 22.00m,
-                            Title = "Sapiens"
-                        },
-                        new
-                        {
-                            Id = 6,
-                            Author = "J.R.R. Tolkien",
-                            Category = "Fantastique",
-                            Description = "Épopée fantastique.",
-                            Image = "/img/seigneurdesanneaux.jpg",
-                            Price = 30.00m,
-                            Title = "Le Seigneur des Anneaux"
-                        });
                 });
 
             modelBuilder.Entity("Tp1_CommerceElectronique.Models.Order", b =>

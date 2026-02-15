@@ -1,0 +1,66 @@
+﻿using Newtonsoft.Json;
+using Stripe;
+using System.Globalization;
+using Tp1_CommerceElectronique.Data;
+using Tp1_CommerceElectronique.Models;
+
+namespace Tp1_AlexAubin_VincentBoulanger_CommerceElectronique.Data
+{
+	public class DbInitializer
+	{
+		private static readonly string[] _fakeAuthors =
+		{
+			"Java Script", "Marc Dotnet", "Ruby Rail", "Ray Act", "Sharp See", "Apple Swift", "Aang Ulard", "Seeplu Splus"
+		};
+		// Génère un auteur aléatoire à partir de la liste. Si dans la boucle, ce n'est plus aléatoire...
+		private static readonly Random _rand = new Random();
+
+		public static async Task FetchBooks(ApplicationDbContext context)
+		{
+			//On vérifie que la BD existe
+			context.Database.EnsureCreated();
+
+			if (context.Books.Any())
+			{
+				return;
+			}
+			//Ajout des livres manuels
+			var livreAjoutManuel = new List<Book>
+			{
+				new Book { Title = "Le Petit Prince", Author = "Antoine de Saint-Exupéry", Price = 12.99m, Description = "Un classique de la littérature.", Image = "/img/petitprince.jpg", Category = "Roman" },
+				new Book { Title = "1984", Author = "George Orwell", Price = 15.50m, Description = "Dystopie célèbre.", Image = "/img/1984.jpg", Category = "Roman" },
+				new Book { Title = "Le Comte de Monte-Cristo", Author = "Alexandre Dumas", Price = 20.00m, Description = "Aventure et vengeance.", Image = "/img/montecristo.jpg", Category = "Aventure" },
+				new Book { Title = "Harry Potter à l'école des sorciers", Author = "J.K. Rowling", Price = 18.99m, Description = "Magie et aventures.", Image = "/img/harrypotter1.jpg", Category = "Fantastique" },
+				new Book { Title = "Sapiens", Author = "Yuval Noah Harari", Price = 22.00m, Description = "Histoire de l'humanité.", Image = "/img/sapiens.jpg", Category = "Documentaire" },
+				new Book { Title = "Le Seigneur des Anneaux", Author = "J.R.R. Tolkien", Price = 30.00m, Description = "Épopée fantastique.", Image = "/img/seigneurdesanneaux.jpg", Category = "Fantastique" }
+
+			};
+
+			//Ajout des livres de l'api ItBook
+			using var httpClient = new HttpClient();
+			var response = await httpClient.GetStringAsync("https://api.itbook.store/1.0/new");
+			var data = JsonConvert.DeserializeObject<ItBookResponse>(response);
+			if (data.Error != "0")
+			{
+				throw new Exception("Failed to fetch books from API.");
+			}
+			else
+			{
+				foreach (var book in data.Books)
+				{
+					context.Books.Add(new Book
+					{
+						Title = book.Title,
+						Description = book.Subtitle,
+						Author = _fakeAuthors[_rand.Next(_fakeAuthors.Length)],
+						Price = decimal.Parse(book.Price.Replace("$", ""), CultureInfo.InvariantCulture),
+						Image = book.Image,
+						Category = "Informatique"
+					});
+				}
+			}
+			context.Books.AddRange(livreAjoutManuel);
+			await context.SaveChangesAsync();
+		}
+	}
+}
