@@ -42,5 +42,44 @@ namespace Tp1_CommerceElectronique.Controllers
             ViewBag.Title = book.Title;
             return View(book);
         }
+        [Authorize(Roles = "Vendeur")]
+        public IActionResult Vendor()
+        {
+            return View();
+        }
+        [HttpPost]
+        public async Task<IActionResult> AjoutLivre(Book livre, IFormFile fichierImage)
+        {
+			ModelState.Remove("Image"); // On ignore la validation de l'image, car elle est facultative
+            ModelState.Remove("Price"); // On ignore la validation du prix, car on le valide manuellement et on le formate correctement
+			if (ModelState.IsValid)
+            {
+                if (fichierImage != null && fichierImage.Length > 0)
+                {
+                    string folder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot/img");
+                    if (!Directory.Exists(folder))
+                        Directory.CreateDirectory(folder);
+                    //Ajouter un bout au nom pour éviter les doublons
+                    string fileName = Guid.NewGuid().ToString() + "_" + fichierImage.FileName;
+                    string filePath = Path.Combine(folder, fileName);
+                    using (var stream = new FileStream(filePath, FileMode.Create))
+                    {
+                        await fichierImage.CopyToAsync(stream);
+				    }
+                    //on ne veut pas le path complet, seulement le relatif par rapport a wwwroot
+                    livre.Image = "/img/" + fileName;
+                }
+				
+				_db.Books.Add(livre);
+                await _db.SaveChangesAsync();
+				TempData["SuccessMessage"] = "Le livre a été ajouté avec succès à la boutique !";
+                //return RedirectToAction("Vendor");
+				return View("Vendor", livre);
+			}
+			var listErreurs = string.Join(" | ", ModelState.Values
+								.SelectMany(v => v.Errors).Select(e => e.ErrorMessage));
+			TempData["ErrorMessage"] = "Une erreur est survenue lors de l'ajout du livre. Veuillez vérifier les informations et réessayer." + listErreurs;
+            return View("Vendor", livre);
+		}
     }
 }

@@ -1,0 +1,48 @@
+﻿@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    Layout = "_Layout";
+}
+@model Tp1_CommerceElectronique.Models.Book
+<h1>Ajouter un produit à vendre</h1>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["SuccessMessage"]
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["ErrorMessage"]
+    </div>
+}
+
+<form method="post" asp-action="AjoutLivre" enctype="multipart/form-data">
+    <div class="mb-3">
+        <label asp-for="Title">Titre</label>
+        <input type="text" asp-for="Title" class="form-control" required />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Author">Auteur</label>
+        <input type="text" asp-for="Author" class="form-control" required />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Category">Categorie</label>
+        <input type="text" asp-for="Category" class="form-control" required />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Price">Prix</label>
+        <input type="number" asp-for="Price" step="0.01" class="form-control" required />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Description">Description</label>
+        <input type="text" asp-for="Description" class="form-control" required />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Image">Image</label>
+        <input type="file" name="fichierImage" class="form-control" accept="image/*" required/>
+    </div>
+    <button type="submit" class="btn btn-primary">Ajouter le produit</button>
+</form>

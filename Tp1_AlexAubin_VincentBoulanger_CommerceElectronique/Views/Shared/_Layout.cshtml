@@ -32,6 +32,10 @@
                 <ul class="navbar-nav">
                     @if (User.Identity != null && User.Identity.IsAuthenticated)
                     {
+                        @if (User.IsInRole("Vendeur"))
+                        {
+                            <li class="nav-item"><a class="nav-link" href="/Books/Vendor">Vendre</a></li>
+                        }
                         <li class="nav-item"><a class="nav-link" href="/Account/Profile">Profil</a></li>
                         <li class="nav-item"><a class="nav-link" href="/Account/Logout">Déconnexion</a></li>
                     }

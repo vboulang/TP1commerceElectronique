@@ -8,6 +8,7 @@ namespace Tp1_AlexAubin_VincentBoulanger_CommerceElectronique.Data
 {
 	public class DbInitializer
 	{
+
 		private static readonly string[] _fakeAuthors =
 		{
 			"Java Script", "Marc Dotnet", "Ruby Rail", "Ray Act", "Sharp See", "Apple Swift", "Aang Ulard", "Seeplu Splus"
@@ -15,6 +16,20 @@ namespace Tp1_AlexAubin_VincentBoulanger_CommerceElectronique.Data
 		// Génère un auteur aléatoire à partir de la liste. Si dans la boucle, ce n'est plus aléatoire...
 		private static readonly Random _rand = new Random();
 
+		// Ajoute un vendeur pour l'ajout de produit
+		public static async Task FetchUsers(ApplicationDbContext context)
+		{
+			//On vérifie que la BD existe
+			context.Database.EnsureCreated();
+
+			if (context.Users.Any())
+			{
+				return;
+			}
+			User vendor = new User { Username = "JeanVend", Email = "JeanVendPlein@commerce.com", Password = "Vendre", Role = "Vendeur" };
+			context.Users.Add(vendor);
+			context.SaveChanges();
+		}
 		public static async Task FetchBooks(ApplicationDbContext context)
 		{
 			//On vérifie que la BD existe
