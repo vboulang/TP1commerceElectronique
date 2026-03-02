@@ -25,51 +25,8 @@ namespace Tp1_CommerceElectronique.Controllers
             return View(cart);
         }
 
-        [HttpPost]
-        public IActionResult PlaceOrder()
-        {
-            var cartJson = HttpContext.Session.GetString("Cart");
-            var cart = string.IsNullOrEmpty(cartJson)
-                ? new List<CartItem>()
-                : JsonSerializer.Deserialize<List<CartItem>>(cartJson);
-
-            if (cart == null || !cart.Any())
-            {
-                TempData["Error"] = "Votre panier est vide.";
-                return RedirectToAction("Index", "Books");
-            }
-
-            var order = new Order
-            {
-                Username = User.Identity.Name,
-                OrderDate = DateTime.Now,
-                Total = cart.Sum(i => i.Price * i.Quantity)
-            };
-
-            _db.Orders.Add(order);
-            _db.SaveChanges();
-
-            foreach (var item in cart)
-            {
-                var orderItem = new OrderItem
-                {
-                    OrderId = order.Id,
-                    ProductTitle = item.Title,
-                    Price = item.Price,
-                    Quantity = item.Quantity
-                };
-                _db.OrderItems.Add(orderItem);
-            }
-
-            _db.SaveChanges();
-
-            HttpContext.Session.Remove("Cart");
-
-            TempData["Success"] = "Votre commande a été passée avec succès !";
-            return RedirectToAction("Index", "Books");
-        }
-
-        public IActionResult History()
+        [HttpGet]
+		public IActionResult History()
         {
             var username = User.Identity.Name;
             var orders = _db.Orders
@@ -79,7 +36,23 @@ namespace Tp1_CommerceElectronique.Controllers
 
             return View(orders);
         }
+
         [HttpGet]
+        public IActionResult Details(int id)
+        {
+            var order = _db.Orders.Find(id);
+            if (order == null || order.Username != User.Identity.Name)
+            {
+                return NotFound();
+            }
+            var items = _db.OrderItems
+                .Where(oi => oi.OrderId == id)
+                .ToList();
+            ViewBag.Items = items;
+            return View(order);
+		}
+
+		[HttpGet]
         public IActionResult CreateCheckoutSession()
         {
             var cartJson = HttpContext.Session.GetString("Cart");
@@ -93,10 +66,35 @@ namespace Tp1_CommerceElectronique.Controllers
                 return RedirectToAction("Checkout");
             }
 
-            var options = new Stripe.Checkout.SessionCreateOptions
+            var order = new Order
+            {
+                Username = User.Identity.Name,
+                OrderDate = DateTime.Now,
+                Total = cart.Sum(i => i.Price * i.Quantity),
+            };
+
+			_db.Orders.Add(order);
+			_db.SaveChanges();
+
+			foreach (var item in cart)
+			{
+				var orderItem = new OrderItem
+				{
+					OrderId = order.Id,
+					ProductTitle = item.Title,
+					Price = item.Price,
+					Quantity = item.Quantity
+				};
+				_db.OrderItems.Add(orderItem);
+			}
+
+			_db.SaveChanges();
+
+			var options = new Stripe.Checkout.SessionCreateOptions
             {
                 PaymentMethodTypes = new List<string> { "card" },
-                LineItems = cart.Select(i => new Stripe.Checkout.SessionLineItemOptions
+                BillingAddressCollection = "required",
+				LineItems = cart.Select(i => new Stripe.Checkout.SessionLineItemOptions
                 {
                     PriceData = new Stripe.Checkout.SessionLineItemPriceDataOptions
                     {
@@ -110,7 +108,7 @@ namespace Tp1_CommerceElectronique.Controllers
                     Quantity = i.Quantity
                 }).ToList(),
                 Mode = "payment",
-                SuccessUrl = Url.Action("PaymentSuccess", "Orders", null, Request.Scheme),
+                SuccessUrl = Url.Action("PaymentSuccess", "Orders", new {orderId = order.Id}, Request.Scheme),
                 CancelUrl = Url.Action("Checkout", "Orders", null, Request.Scheme)
             };
 
@@ -120,10 +118,22 @@ namespace Tp1_CommerceElectronique.Controllers
             return Redirect(session.Url);
         }
 
-        public IActionResult PaymentSuccess()
+        public IActionResult PaymentSuccess(int orderId)
         {
-            HttpContext.Session.Remove("Cart");
-            ViewBag.Message = "Paiement réussi ! Merci pour votre commande.";
+            var order = _db.Orders.Find(orderId);
+
+            if (order == null)
+            {
+                ViewBag.Message = "Commande introuvable.";
+            }
+            else
+            {
+                order.Status = "Payé";
+                _db.SaveChanges();
+			    HttpContext.Session.Remove("Cart");
+                ViewBag.Message = "Paiement réussi ! Merci pour votre commande.";
+
+            }
             return View();
         }
 

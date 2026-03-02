@@ -1,5 +1,6 @@
 ﻿using Newtonsoft.Json;
 using Stripe;
+using System.Diagnostics.SymbolStore;
 using System.Globalization;
 using Tp1_CommerceElectronique.Data;
 using Tp1_CommerceElectronique.Models;
@@ -26,8 +27,12 @@ namespace Tp1_AlexAubin_VincentBoulanger_CommerceElectronique.Data
 			{
 				return;
 			}
-			User vendor = new User { Username = "JeanVend", Email = "JeanVendPlein@commerce.com", Password = "Vendre", Role = "Vendeur" };
-			context.Users.Add(vendor);
+			var vendorList = new List<User>
+			{
+				new User { Username = "JeanVend", Email = "JeanVendPlein@commerce.com", Password = "Vendre", Role = "Vendeur" },
+				new User { Username = "AliceVend", Email = "AliceVendPlein@commerce2.com", Password = "Vendre", Role = "Vendeur" },
+			};
+			context.Users.AddRange(vendorList);
 			context.SaveChanges();
 		}
 		public static async Task FetchBooks(ApplicationDbContext context)
@@ -39,15 +44,16 @@ namespace Tp1_AlexAubin_VincentBoulanger_CommerceElectronique.Data
 			{
 				return;
 			}
+			var vendor = context.Users.FirstOrDefault(u => u.Username == "JeanVend");
 			//Ajout des livres manuels
 			var livreAjoutManuel = new List<Book>
 			{
-				new Book { Title = "Le Petit Prince", Author = "Antoine de Saint-Exupéry", Price = 12.99m, Description = "Un classique de la littérature.", Image = "/img/petitprince.jpg", Category = "Roman" },
-				new Book { Title = "1984", Author = "George Orwell", Price = 15.50m, Description = "Dystopie célèbre.", Image = "/img/1984.jpg", Category = "Roman" },
-				new Book { Title = "Le Comte de Monte-Cristo", Author = "Alexandre Dumas", Price = 20.00m, Description = "Aventure et vengeance.", Image = "/img/montecristo.jpg", Category = "Aventure" },
-				new Book { Title = "Harry Potter à l'école des sorciers", Author = "J.K. Rowling", Price = 18.99m, Description = "Magie et aventures.", Image = "/img/harrypotter1.jpg", Category = "Fantastique" },
-				new Book { Title = "Sapiens", Author = "Yuval Noah Harari", Price = 22.00m, Description = "Histoire de l'humanité.", Image = "/img/sapiens.jpg", Category = "Documentaire" },
-				new Book { Title = "Le Seigneur des Anneaux", Author = "J.R.R. Tolkien", Price = 30.00m, Description = "Épopée fantastique.", Image = "/img/seigneurdesanneaux.jpg", Category = "Fantastique" }
+				new Book { Title = "Le Petit Prince", Author = "Antoine de Saint-Exupéry", Price = 12.99m, Description = "Un classique de la littérature.", Image = "/img/petitprince.jpg", Category = "Roman", VendorId = vendor.Id },
+				new Book { Title = "1984", Author = "George Orwell", Price = 15.50m, Description = "Dystopie célèbre.", Image = "/img/1984.jpg", Category = "Roman", VendorId = vendor.Id },
+				new Book { Title = "Le Comte de Monte-Cristo", Author = "Alexandre Dumas", Price = 20.00m, Description = "Aventure et vengeance.", Image = "/img/montecristo.jpg", Category = "Aventure", VendorId = vendor.Id },
+				new Book { Title = "Harry Potter à l'école des sorciers", Author = "J.K. Rowling", Price = 18.99m, Description = "Magie et aventures.", Image = "/img/harrypotter1.jpg", Category = "Fantastique", VendorId = vendor.Id },
+				new Book { Title = "Sapiens", Author = "Yuval Noah Harari", Price = 22.00m, Description = "Histoire de l'humanité.", Image = "/img/sapiens.jpg", Category = "Documentaire", VendorId = vendor.Id },
+				new Book { Title = "Le Seigneur des Anneaux", Author = "J.R.R. Tolkien", Price = 30.00m, Description = "Épopée fantastique.", Image = "/img/seigneurdesanneaux.jpg", Category = "Fantastique", VendorId = vendor.Id }
 
 			};
 
@@ -61,6 +67,7 @@ namespace Tp1_AlexAubin_VincentBoulanger_CommerceElectronique.Data
 			}
 			else
 			{
+				var vendor2 = context.Users.FirstOrDefault(u => u.Username == "AliceVend");
 				foreach (var book in data.Books)
 				{
 					context.Books.Add(new Book
@@ -70,7 +77,8 @@ namespace Tp1_AlexAubin_VincentBoulanger_CommerceElectronique.Data
 						Author = _fakeAuthors[_rand.Next(_fakeAuthors.Length)],
 						Price = decimal.Parse(book.Price.Replace("$", ""), CultureInfo.InvariantCulture),
 						Image = book.Image,
-						Category = "Informatique"
+						Category = "Informatique",
+						VendorId = vendor2.Id
 					});
 				}
 			}

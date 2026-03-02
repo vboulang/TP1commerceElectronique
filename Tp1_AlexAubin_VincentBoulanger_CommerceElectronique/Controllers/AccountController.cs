@@ -23,14 +23,15 @@ namespace Tp1_CommerceElectronique.Controllers
         }
 
         [HttpPost]
-        public IActionResult Register(User user)
+        public IActionResult Register(User user, string ConfirmPassword)
         {
-            if (string.IsNullOrEmpty(user.Role))
-            {
-                user.Role = "Client";
-            }
+			if (user.Password != ConfirmPassword)
+			{
+				ViewBag.Error = "Les mots de passe ne correspondent pas";
+				return View(user);
+			}
 
-            _db.Users.Add(user);
+			_db.Users.Add(user);
             _db.SaveChanges();
             return RedirectToAction("Login");
         }

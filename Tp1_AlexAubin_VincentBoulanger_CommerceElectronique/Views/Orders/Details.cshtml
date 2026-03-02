@@ -1,0 +1,41 @@
+﻿@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+	Layout = "_Layout";
+}
+@model Tp1_CommerceElectronique.Models.Order
+<h1>Détails de la commande</h1>
+<h2>Numéro de commande : @Model.Id</h2>
+<p>Date de commande : @Model.OrderDate.ToString("dd/MM/yyyy HH:mm")</p>
+<p>Statut : @Model.Status</p>
+
+<table class="table">
+	<thead>
+		<tr>
+			<th>Livre</th>
+			<th>Quantité</th>
+			<th>Prix unitaire</th>
+			<th>Sous-total</th>
+		</tr>
+	</thead>
+	<tbody>
+		@foreach (var item in (List<Tp1_CommerceElectronique.Models.OrderItem>)ViewBag.Items)
+		{
+			<tr>
+				<td>@item.ProductTitle</td>
+				<td>@item.Quantity</td>
+				<td>@item.Price €</td>
+				<td>@(item.Quantity * item.Price) €</td>
+			</tr>
+		}
+	</tbody>
+	<tfoot>
+		<tr class="table-light">
+			<td colspan="3"><strong>Total de la commande :</strong></td>
+			<td>
+				<span><strong>@Model.Total €</strong></span>
+			</td>
+		</tr>
+	</tfoot>
+</table>
+<p>Total : @Model.Total €</p>
+<a asp-action="History" class="btn btn-secondary">Retour</a>

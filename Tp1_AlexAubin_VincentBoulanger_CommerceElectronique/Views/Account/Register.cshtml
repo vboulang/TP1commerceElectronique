@@ -1,21 +1,38 @@
-﻿@{
+﻿@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
     Layout = "_Layout";
 }
 
 <h1>Inscription</h1>
-
+@if (ViewBag.Error != null)
+{
+    <div class="alert alert-danger">@ViewBag.Error</div>
+}
+@model Tp1_CommerceElectronique.Models.User
 <form method="post" asp-controller="Account" asp-action="Register">
     <div class="mb-3">
-        <label>Nom d'utilisateur</label>
-        <input type="text" name="Username" class="form-control" required />
+        <label asp-for="Username">Nom d'utilisateur</label>
+        <input type="text" asp-for="Username" class="form-control" required />
     </div>
     <div class="mb-3">
-        <label>Email</label>
-        <input type="email" name="Email" class="form-control" required />
+        <label asp-for="Email">Email</label>
+        <input type="email" asp-for="Email" class="form-control" required />
     </div>
     <div class="mb-3">
-        <label>Mot de passe</label>
-        <input type="password" name="Password" class="form-control" required />
+        <label asp-for="Password">Mot de passe</label>
+        <input type="password" asp-for="Password" class="form-control" required />
+    </div>
+    <div class="mb-3">
+        <label >Confirmer le mot de passe</label>
+		<input type="password" name="ConfirmPassword" class="form-control" required />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Role">Rôle</label>
+        <select asp-for="Role" class="form-control" required>
+            <option value="">Sélectionnez un rôle</option>
+            <option value="Client">Client</option>
+            <option value="Vendor">Vendeur</option>
+		</select>
     </div>
     <button type="submit" class="btn btn-primary">S’inscrire</button>
 </form>
