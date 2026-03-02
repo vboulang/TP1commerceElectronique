@@ -71,12 +71,42 @@ namespace Tp1_CommerceElectronique.Controllers
         public IActionResult Profile()
         {
             var username = User.Identity?.Name;
-            if (username == null) return RedirectToAction("Login");
+            if (username == null)
+                return RedirectToAction("Login");
 
             var user = _db.Users.FirstOrDefault(u => u.Username == username);
-            if (user == null) return NotFound();
+            if (user == null)
+                return NotFound();
 
+            // Total dépensé pour un client
+            decimal totalDepense = 0m;
+            if (user.Role == "Client")
+            {
+                totalDepense = _db.Orders
+                                   .Where(o => o.UserId == user.Id && o.Status == "Payé")
+                                   .Sum(o => (decimal?)o.Total) ?? 0m;
+            }
+
+            // Total gains pour un vendeur
+            decimal totalGains = 0m;
+            if (user.Role == "Vendor")
+            {
+                var livresDuVendeur = _db.Books
+                                         .Where(b => b.VendorId == user.Id)
+                                         .Select(b => b.Id)
+                                         .ToList();
+
+                totalGains = (from oi in _db.OrderItems
+                              join o in _db.Orders on oi.OrderId equals o.Id
+                              where livresDuVendeur.Contains(oi.ProductId) && o.Status == "Payé"
+                              select oi.Price * oi.Quantity)
+                             .Sum();
+            }
+
+            ViewBag.TotalDepense = totalDepense;
+            ViewBag.TotalGains = totalGains;
             ViewBag.Title = "Profil";
+
             return View(user);
         }
 
@@ -91,7 +121,17 @@ namespace Tp1_CommerceElectronique.Controllers
             var user = _db.Users.FirstOrDefault(u => u.Username == username);
             if (user == null) return NotFound();
 
+            var orders = _db.Orders.Where(o => o.UserId == user.Id).ToList();
+            foreach (var order in orders)
+            {
+                var orderItems = _db.OrderItems.Where(oi => oi.OrderId == order.Id).ToList();
+                _db.OrderItems.RemoveRange(orderItems);
+            }
+
+            _db.Orders.RemoveRange(orders);
+
             _db.Users.Remove(user);
+
             _db.SaveChanges();
 
             await HttpContext.SignOutAsync("MyCookieAuth");

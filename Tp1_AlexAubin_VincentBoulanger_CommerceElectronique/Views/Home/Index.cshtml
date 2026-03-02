@@ -1,9 +1,33 @@
-﻿@{
+﻿@model List<Tp1_CommerceElectronique.Models.Book>
+@{
     Layout = "_Layout";
 }
 
-<h1>Bienvenue sur la boutique !</h1>
-<p>Cette page est la page d’accueil.</p>
-oui
+<div class="container mt-5">
+    <div class="text-center mb-5">
+        <h1 class="display-4">Bienvenue sur la boutique !</h1>
+        <p class="lead">Découvrez nos produits numériques et physiques.</p>
+        <a href="/Books" class="btn btn-primary btn-lg">Voir les produits</a>
+    </div>
 
-
+    <!-- Section des nouveautés -->
+    <div class="mb-5">
+        <h2 class="mb-4">Nouveautés</h2>
+        <div class="row">
+            @foreach (var book in Model.Take(3))
+            {
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 shadow-sm">
+                        <img src="@book.Image" class="card-img-top" alt="@book.Title">
+                        <div class="card-body">
+                            <h5 class="card-title">@book.Title</h5>
+                            <p class="card-text">@book.Description</p>
+                            <p class="text-primary fw-bold">@book.Price €</p>
+                            <a href="/Books/Details/@book.Id" class="btn btn-success btn-sm">Acheter</a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>

@@ -10,13 +10,19 @@
         <h5 class="card-title">@Model.Username</h5>
         <p class="card-text"><strong>Email :</strong> @Model.Email</p>
         <p class="card-text"><strong>Rôle :</strong> @Model.Role</p>
+        @if (Model.Role == "Client")
+        {
+            <p class="card-text"><strong>Total dépensé :</strong> @ViewBag.TotalDepense $</p>
+        }
+        else if (Model.Role == "Vendor")
+        {
+            <p class="card-text"><strong>Total des profits :</strong> @ViewBag.TotalGains $</p>
+        }
 
         <form method="post" action="/Account/DeleteAccount"
               onsubmit="return confirm('Êtes-vous sûr ?');">
             @Html.AntiForgeryToken()
             <button type="submit" class="btn btn-danger">Supprimer mon compte</button>
         </form>
-
-
     </div>
 </div>

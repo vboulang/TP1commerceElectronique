@@ -52,7 +52,7 @@ namespace Tp1_CommerceElectronique.Controllers
             return View(order);
 		}
 
-		[HttpGet]
+        [HttpGet]
         public IActionResult CreateCheckoutSession()
         {
             var cartJson = HttpContext.Session.GetString("Cart");
@@ -66,35 +66,50 @@ namespace Tp1_CommerceElectronique.Controllers
                 return RedirectToAction("Checkout");
             }
 
+            // Récupérer l'utilisateur connecté
+            var username = User.Identity.Name;
+            var user = _db.Users.FirstOrDefault(u => u.Username == username);
+            if (user == null)
+            {
+                TempData["Error"] = "Utilisateur introuvable.";
+                return RedirectToAction("Checkout");
+            }
+
+            // Créer la commande
             var order = new Order
             {
-                Username = User.Identity.Name,
+                UserId = user.Id,           
+                Username = username,
                 OrderDate = DateTime.Now,
                 Total = cart.Sum(i => i.Price * i.Quantity),
+                Status = "En cours"
             };
 
-			_db.Orders.Add(order);
-			_db.SaveChanges();
+            _db.Orders.Add(order);
+            _db.SaveChanges();
 
-			foreach (var item in cart)
-			{
-				var orderItem = new OrderItem
-				{
-					OrderId = order.Id,
-					ProductTitle = item.Title,
-					Price = item.Price,
-					Quantity = item.Quantity
-				};
-				_db.OrderItems.Add(orderItem);
-			}
+            // Créer les items de commande
+            foreach (var item in cart)
+            {
+                var orderItem = new OrderItem
+                {
+                    OrderId = order.Id,
+                    ProductTitle = item.Title,
+                    ProductId = item.BookId,
+                    Price = item.Price,
+                    Quantity = item.Quantity,
+                };
+                _db.OrderItems.Add(orderItem);
+            }
 
-			_db.SaveChanges();
+            _db.SaveChanges();
 
-			var options = new Stripe.Checkout.SessionCreateOptions
+            // Créer la session Stripe
+            var options = new Stripe.Checkout.SessionCreateOptions
             {
                 PaymentMethodTypes = new List<string> { "card" },
                 BillingAddressCollection = "required",
-				LineItems = cart.Select(i => new Stripe.Checkout.SessionLineItemOptions
+                LineItems = cart.Select(i => new Stripe.Checkout.SessionLineItemOptions
                 {
                     PriceData = new Stripe.Checkout.SessionLineItemPriceDataOptions
                     {
@@ -108,7 +123,7 @@ namespace Tp1_CommerceElectronique.Controllers
                     Quantity = i.Quantity
                 }).ToList(),
                 Mode = "payment",
-                SuccessUrl = Url.Action("PaymentSuccess", "Orders", new {orderId = order.Id}, Request.Scheme),
+                SuccessUrl = Url.Action("PaymentSuccess", "Orders", new { orderId = order.Id }, Request.Scheme),
                 CancelUrl = Url.Action("Checkout", "Orders", null, Request.Scheme)
             };
 
