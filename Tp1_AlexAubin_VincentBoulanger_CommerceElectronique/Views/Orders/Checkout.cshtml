@@ -27,15 +27,15 @@ else
             {
                 <tr>
                     <td>@item.Title</td>
-                    <td>@item.Price €</td>
+                    <td>@item.Price $</td>
                     <td>@item.Quantity</td>
-                    <td>@(item.Price* item.Quantity) €</td>
+                    <td>@(item.Price* item.Quantity) $</td>
                 </tr>
             }
         </tbody>
     </table>
 
-    <h4>Total à payer : @Model.Sum(i => i.Price * i.Quantity) €</h4>
+    <h4>Total à payer : @Model.Sum(i => i.Price * i.Quantity) $</h4>
 
     <a href="@Url.Action("CreateCheckoutSession", "Orders")" class="btn btn-success mt-2">Payer avec Stripe</a>
 

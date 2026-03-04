@@ -42,14 +42,23 @@ namespace Tp1_CommerceElectronique.Controllers
             ViewBag.Title = book.Title;
             return View(book);
         }
-        [Authorize(Roles = "Vendeur")]
+        [Authorize(Roles = "Vendor")]
         public IActionResult Vendor()
         {
             return View();
         }
         [HttpPost]
-        public async Task<IActionResult> AjoutLivre(Book livre, IFormFile fichierImage)
+        [Authorize (Roles = "Vendor")]
+
+		public async Task<IActionResult> AjoutLivre(Book livre, IFormFile fichierImage)
         {
+			var username = User.Identity?.Name;
+			var userConnected = _db.Users.FirstOrDefault(u => u.Username == username);
+
+			if (userConnected == null)
+			{
+				return RedirectToAction("Login", "Account");
+			}
 			ModelState.Remove("Image"); // On ignore la validation de l'image, car elle est facultative
             ModelState.Remove("Price"); // On ignore la validation du prix, car on le valide manuellement et on le formate correctement
 			if (ModelState.IsValid)
@@ -68,6 +77,7 @@ namespace Tp1_CommerceElectronique.Controllers
 				    }
                     //on ne veut pas le path complet, seulement le relatif par rapport a wwwroot
                     livre.Image = "/img/" + fileName;
+                    livre.VendorId = userConnected.Id;
                 }
 				
 				_db.Books.Add(livre);

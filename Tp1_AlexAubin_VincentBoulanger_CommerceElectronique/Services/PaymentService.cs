@@ -10,7 +10,7 @@ namespace Tp1_AlexAubin_VincentBoulanger_CommerceElectronique.Services
             var options = new PaymentIntentCreateOptions
             {
                 Amount = (long)(amount * 100),
-                Currency = "eur",
+                Currency = "cad",
                 PaymentMethodTypes = new List<string> { "card" },
             };
             var service = new PaymentIntentService();

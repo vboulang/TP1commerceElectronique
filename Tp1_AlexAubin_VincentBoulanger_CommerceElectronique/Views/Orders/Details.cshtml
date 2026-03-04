@@ -23,8 +23,8 @@
 			<tr>
 				<td>@item.ProductTitle</td>
 				<td>@item.Quantity</td>
-				<td>@item.Price €</td>
-				<td>@(item.Quantity * item.Price) €</td>
+				<td>@item.Price $</td>
+				<td>@(item.Quantity * item.Price) $</td>
 			</tr>
 		}
 	</tbody>
@@ -32,10 +32,10 @@
 		<tr class="table-light">
 			<td colspan="3"><strong>Total de la commande :</strong></td>
 			<td>
-				<span><strong>@Model.Total €</strong></span>
+				<span><strong>@Model.Total $</strong></span>
 			</td>
 		</tr>
 	</tfoot>
 </table>
-<p>Total : @Model.Total €</p>
+<p>Total : @Model.Total $</p>
 <a asp-action="History" class="btn btn-secondary">Retour</a>

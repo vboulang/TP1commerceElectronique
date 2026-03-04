@@ -101,7 +101,7 @@ namespace Tp1_CommerceElectronique.Controllers
                               where livresDuVendeur.Contains(oi.ProductId) && o.Status == "Payé"
                               select oi.Price * oi.Quantity)
                              .Sum();
-            }
+			}
 
             ViewBag.TotalDepense = totalDepense;
             ViewBag.TotalGains = totalGains;

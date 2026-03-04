@@ -29,8 +29,8 @@ namespace Tp1_AlexAubin_VincentBoulanger_CommerceElectronique.Data
 			}
 			var vendorList = new List<User>
 			{
-				new User { Username = "JeanVend", Email = "JeanVendPlein@commerce.com", Password = "Vendre", Role = "Vendeur" },
-				new User { Username = "AliceVend", Email = "AliceVendPlein@commerce2.com", Password = "Vendre", Role = "Vendeur" },
+				new User { Username = "JeanVend", Email = "JeanVendPlein@commerce.com", Password = "Vendre", Role = "Vendor" },
+				new User { Username = "AliceVend", Email = "AliceVendPlein@commerce2.com", Password = "Vendre", Role = "Vendor" },
 			};
 			context.Users.AddRange(vendorList);
 			context.SaveChanges();
@@ -56,34 +56,54 @@ namespace Tp1_AlexAubin_VincentBoulanger_CommerceElectronique.Data
 				new Book { Title = "Le Seigneur des Anneaux", Author = "J.R.R. Tolkien", Price = 30.00m, Description = "Épopée fantastique.", Image = "/img/seigneurdesanneaux.jpg", Category = "Fantastique", VendorId = vendor.Id }
 
 			};
+			context.Books.AddRange(livreAjoutManuel);
+			await context.SaveChangesAsync();
 
 			//Ajout des livres de l'api ItBook
 			using var httpClient = new HttpClient();
-			var response = await httpClient.GetStringAsync("https://api.itbook.store/1.0/new");
-			var data = JsonConvert.DeserializeObject<ItBookResponse>(response);
-			if (data.Error != "0")
+			try
 			{
-				throw new Exception("Failed to fetch books from API.");
-			}
-			else
-			{
-				var vendor2 = context.Users.FirstOrDefault(u => u.Username == "AliceVend");
-				foreach (var book in data.Books)
+				using var response = await httpClient.GetAsync("https://api.itbook.store/1.0/new");
+				if (response.IsSuccessStatusCode)
 				{
-					context.Books.Add(new Book
+					var content = await response.Content.ReadAsStringAsync();
+					var data = JsonConvert.DeserializeObject<ItBookResponse>(content);
+					if (data.Error != "0")
 					{
-						Title = book.Title,
-						Description = book.Subtitle,
-						Author = _fakeAuthors[_rand.Next(_fakeAuthors.Length)],
-						Price = decimal.Parse(book.Price.Replace("$", ""), CultureInfo.InvariantCulture),
-						Image = book.Image,
-						Category = "Informatique",
-						VendorId = vendor2.Id
-					});
+						throw new Exception("Failed to fetch books from API.");
+					}
+					else
+					{
+						var vendor2 = context.Users.FirstOrDefault(u => u.Username == "AliceVend");
+						foreach (var book in data.Books)
+						{
+							context.Books.Add(new Book
+							{
+								Title = book.Title,
+								Description = book.Subtitle,
+								Author = _fakeAuthors[_rand.Next(_fakeAuthors.Length)],
+								Price = decimal.Parse(book.Price.Replace("$", ""), CultureInfo.InvariantCulture),
+								Image = book.Image,
+								Category = "Informatique",
+								VendorId = vendor2.Id
+							});
+						}
+						await context.SaveChangesAsync();
+					}
+				}
+				else
+				{
+					Console.WriteLine($"Erreur serveur : {response.StatusCode}");
 				}
 			}
-			context.Books.AddRange(livreAjoutManuel);
-			await context.SaveChangesAsync();
+			catch (HttpRequestException e)
+			{
+				Console.WriteLine($"Impossible de contacter l'API : {e.Message}");
+			}
+			catch (Exception e)
+			{
+				Console.WriteLine($"Erreur lors du traitement des données : {e.Message}");
+			}
 		}
 	}
 }

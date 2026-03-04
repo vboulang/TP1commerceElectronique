@@ -114,7 +114,7 @@ namespace Tp1_CommerceElectronique.Controllers
                     PriceData = new Stripe.Checkout.SessionLineItemPriceDataOptions
                     {
                         UnitAmount = (long)(i.Price * 100),
-                        Currency = "eur",
+                        Currency = "cad",
                         ProductData = new Stripe.Checkout.SessionLineItemPriceDataProductDataOptions
                         {
                             Name = i.Title
